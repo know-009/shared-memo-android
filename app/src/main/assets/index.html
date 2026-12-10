@@ -403,19 +403,26 @@
     };
   }
 
+  /**
+   * The welcome note. Its ids and timestamps are fixed on purpose: two phones that
+   * both install fresh end up with one shared note instead of two copies, and a
+   * phone installing later does not bring a deleted welcome note back.
+   */
+  var SAMPLE_ID = 'sample-usage-v1';
+  var SAMPLE_AT = 1796083200000;   // 2026-12-01T00:00:00Z
+
   function sampleNote() {
-    var now = Date.now();
     return {
-      id: uid(),
+      id: SAMPLE_ID,
       title: '사용법',
       pinned: true,
-      createdAt: now - 60000,
-      updatedAt: now - 10000,
+      createdAt: SAMPLE_AT - 60000,
+      updatedAt: SAMPLE_AT,
       deleted: false,
       segments: [
-        { id: uid(), text: '우리 둘만 쓰는 공유 메모장이야. 아래 문단을 눌러서 고쳐 봐.', author: '근', color: '#1E1E1E', updatedAt: now - 40000, deleted: false },
-        { id: uid(), text: '문단을 고치거나 새로 쓰면 글자색이 그 사람 색으로 바뀌어서 누가 썼는지 바로 보여.', author: '친구', color: '#7B4B2A', updatedAt: now - 25000, deleted: false },
-        { id: uid(), text: '이 메모장은 이미 공유 방 "' + DEFAULT_ROOM_ID + '"에 연결돼 있어. 친구 폰에 같은 앱을 깔면 바로 이 메모가 보여.', author: '근', color: '#1E1E1E', updatedAt: now - 10000, deleted: false }
+        { id: SAMPLE_ID + '-s1', text: '우리 둘만 쓰는 공유 메모장이야. 아래 문단을 눌러서 고쳐 봐.', author: '근', color: '#1E1E1E', updatedAt: SAMPLE_AT - 40000, deleted: false },
+        { id: SAMPLE_ID + '-s2', text: '문단을 고치거나 새로 쓰면 글자색이 그 사람 색으로 바뀌어서 누가 썼는지 바로 보여.', author: '친구', color: '#7B4B2A', updatedAt: SAMPLE_AT - 25000, deleted: false },
+        { id: SAMPLE_ID + '-s3', text: '이 메모장은 이미 공유 방 "' + DEFAULT_ROOM_ID + '"에 연결돼 있어. 친구 폰에 같은 앱을 깔면 바로 이 메모가 보여.', author: '근', color: '#1E1E1E', updatedAt: SAMPLE_AT - 10000, deleted: false }
       ]
     };
   }
