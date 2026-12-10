@@ -255,6 +255,11 @@
   var SYNC_INTERVAL = 3000;
   var TOMBSTONE_DAYS = 30;
 
+  // 공유 메모장 기본값: 설치하면 이 방으로 바로 연결돼 두 폰이 같은 메모를 봅니다.
+  // 설정에서 방 코드나 주소를 바꾸면 그 값이 우선합니다.
+  var DEFAULT_DB_URL = 'https://know-shared-memo-default-rtdb.firebaseio.com';
+  var DEFAULT_ROOM_ID = 'family-memo';
+
   var PALETTE = [
     { hex: '#1E1E1E', name: '검정' },
     { hex: '#7B4B2A', name: '갈색' },
@@ -392,7 +397,7 @@
       v: 1,
       seeded: false,
       me: { name: '근', color: '#1E1E1E' },
-      cfg: { roomId: '', dbUrl: '', theme: 'system' },
+      cfg: { roomId: DEFAULT_ROOM_ID, dbUrl: DEFAULT_DB_URL, theme: 'system' },
       notes: [],
       lastSyncAt: 0
     };
@@ -410,7 +415,7 @@
       segments: [
         { id: uid(), text: '우리 둘만 쓰는 공유 메모장이야. 아래 문단을 눌러서 고쳐 봐.', author: '근', color: '#1E1E1E', updatedAt: now - 40000, deleted: false },
         { id: uid(), text: '문단을 고치거나 새로 쓰면 글자색이 그 사람 색으로 바뀌어서 누가 썼는지 바로 보여.', author: '친구', color: '#7B4B2A', updatedAt: now - 25000, deleted: false },
-        { id: uid(), text: '⚙️ 설정에서 공유 방 코드와 Firebase 주소를 넣으면 다른 폰에서도 같은 메모를 볼 수 있어.', author: '근', color: '#1E1E1E', updatedAt: now - 10000, deleted: false }
+        { id: uid(), text: '이 메모장은 이미 공유 방 "' + DEFAULT_ROOM_ID + '"에 연결돼 있어. 친구 폰에 같은 앱을 깔면 바로 이 메모가 보여.', author: '근', color: '#1E1E1E', updatedAt: now - 10000, deleted: false }
       ]
     };
   }
@@ -1296,7 +1301,7 @@
     /* --- sharing --- */
     var roomInput = h('input', {
       class: 'field',
-      placeholder: '예: uri-duo',
+      placeholder: '예: ' + DEFAULT_ROOM_ID,
       value: state.cfg.roomId,
       oninput: function (e) {
         state.cfg.roomId = e.target.value.trim();
@@ -1369,6 +1374,27 @@
         (state.lastSyncAt ? ' · 마지막 동기화 ' + clockStr(state.lastSyncAt) : '');
     }
 
+    var newRoomBtn = h('button', {
+      class: 'btn small',
+      onclick: function () {
+        var code = randomRoomId();
+        roomInput.value = code;
+        state.cfg.roomId = code;
+        toast('새 방 코드 "' + code + '" · 두 폰에 같은 코드를 넣고 저장해 주세요');
+      }
+    }, '새 방 코드 만들기');
+
+    var defaultBtn = h('button', {
+      class: 'btn small ghost',
+      onclick: function () {
+        roomInput.value = DEFAULT_ROOM_ID;
+        urlInput.value = DEFAULT_DB_URL;
+        state.cfg.roomId = DEFAULT_ROOM_ID;
+        state.cfg.dbUrl = DEFAULT_DB_URL;
+        toast('기본 방으로 돌아왔어요 · 저장하고 연결을 눌러 주세요');
+      }
+    }, '기본 방');
+
     function updateShareStatus() {
       var el = document.getElementById('shareStatus');
       if (el) el.textContent = shareStatusText();
@@ -1379,7 +1405,7 @@
       h('h3', { text: '공유 설정' }),
       h('p', {
         class: 'hint',
-        text: 'Firebase Realtime Database 주소를 넣으면 3초마다 서로의 메모를 주고받아요. 같은 방 코드를 쓰는 폰끼리 같은 메모장을 봐요.'
+        text: '기본으로 방 "' + DEFAULT_ROOM_ID + '"과 Firebase 주소가 들어 있어서, 앱을 깔면 바로 공유돼요. 같은 방 코드를 쓰는 폰끼리 같은 메모장을 봅니다. 3초마다 서로의 메모를 주고받아요.'
       }),
       h('label', { class: 'field-label', text: '공유 방 코드' }),
       roomInput,
@@ -1389,6 +1415,10 @@
       h('div', { class: 'row', style: 'margin-top:12px' },
         applyBtn,
         syncBtn
+      ),
+      h('div', { class: 'row', style: 'margin-top:8px' },
+        newRoomBtn,
+        defaultBtn
       )
     ));
 
@@ -1440,6 +1470,13 @@
 
   function sanitizeRoom(raw) {
     return String(raw || '').trim().replace(/[.#$\[\]\/]/g, '-').slice(0, 60);
+  }
+
+  function randomRoomId() {
+    var chars = 'abcdefghijkmnpqrstuvwxyz23456789';
+    var out = 'memo-';
+    for (var i = 0; i < 6; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    return out;
   }
 
   /* ------------------------------------------------------------------ *
