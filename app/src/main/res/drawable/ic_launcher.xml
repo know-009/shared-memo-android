@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- warm paper background -->
+    <path
+        android:fillColor="#F6E7D2"
+        android:pathData="M24,10 h60 a14,14 0 0 1 14,14 v60 a14,14 0 0 1 -14,14 h-60 a14,14 0 0 1 -14,-14 v-60 a14,14 0 0 1 14,-14 z" />
+
+    <!-- black writer line -->
+    <path
+        android:fillColor="#1E1E1E"
+        android:pathData="M30,34 h48 a4,4 0 0 1 0,8 h-48 a4,4 0 0 1 0,-8 z" />
+
+    <!-- brown writer line -->
+    <path
+        android:fillColor="#7B4B2A"
+        android:pathData="M30,50 h34 a4,4 0 0 1 0,8 h-34 a4,4 0 0 1 0,-8 z" />
+
+    <!-- navy writer line -->
+    <path
+        android:fillColor="#1D4ED8"
+        android:pathData="M30,66 h42 a4,4 0 0 1 0,8 h-42 a4,4 0 0 1 0,-8 z" />
+</vector>
