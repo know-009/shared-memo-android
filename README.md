@@ -20,7 +20,27 @@
 
 처음 실행하면 검정(근)과 갈색(친구)이 섞인 샘플 메모 한 개가 뜹니다.
 
-## 공유 켜는 방법 (한 번만)
+## 바로 공유되도록 미리 들어 있는 기본값
+
+앱에는 아래 값이 기본으로 들어 있어서, **설치하면 따로 입력하지 않아도 바로 공유**가 시작됩니다.
+친구 폰에도 같은 APK를 깔기만 하면 같은 메모장이 보입니다.
+
+| 항목 | 기본값 |
+| --- | --- |
+| Firebase Realtime Database URL | `https://know-shared-memo-default-rtdb.firebaseio.com` |
+| 공유 방 코드 | `family-memo` |
+
+바꾸고 싶을 때는 ⚙️ 설정에서
+
+- **새 방 코드 만들기** : `memo-xxxxxx` 형태의 새 방 코드를 만들어 줍니다 (두 폰에 같은 코드를 넣고 `저장하고 연결`)
+- **기본 방** : 위 기본값으로 되돌립니다
+- 주소를 지우고 저장하면 이 폰에만 저장하는 로컬 모드로 돌아갑니다
+
+> 기본 데이터베이스는 테스트 모드(2027-01-09까지 전체 읽기/쓰기 허용)입니다.
+> DB 주소를 아는 사람은 `rooms` 아래 내용을 읽을 수 있으니, 개인적인 메모를 오래 두려면
+> 규칙을 아래처럼 `rooms` 아래로만 좁히고 방 코드를 남이 맞히기 어려운 값으로 바꿔 주세요.
+
+## 다른 Firebase를 쓰고 싶다면
 
 1. <https://console.firebase.google.com> 에서 프로젝트를 만들고 **Realtime Database**를 만듭니다.
 2. 데이터베이스 URL을 복사합니다. 예: `https://my-memo-default-rtdb.firebaseio.com`
@@ -39,7 +59,7 @@
    }
    ```
 
-4. 앱 ⚙️ 설정에 **공유 방 코드**(예: `uri-duo`)와 **URL**을 넣고 `저장하고 연결`을 누릅니다.
+4. 앱 ⚙️ 설정에 **공유 방 코드**와 **URL**을 넣고 `저장하고 연결`을 누릅니다.
 5. 친구 폰에도 같은 APK를 설치하고 **같은 방 코드와 URL**을 넣으면 끝입니다.
 
 > 규칙을 `true`로 열면 URL을 아는 사람은 누구나 읽고 쓸 수 있습니다. 두 사람만 쓰는 방 이름을
@@ -50,6 +70,7 @@
 APK는 GitHub Actions가 만듭니다 (`.github/workflows/build-apk.yml`).
 
 - 저장소 → **Actions** → `Build APK` → 최신 실행 → **Artifacts** → `shared-memo-debug-apk`
+- 성공한 실행: <https://github.com/know-009/shared-memo-android/actions>
 - 로컬에서 빌드하려면 JDK 17 + Android SDK 34 + Gradle 8.9: `gradle assembleDebug`
   (결과: `app/build/outputs/apk/debug/app-debug.apk`)
 
@@ -68,3 +89,4 @@ APK는 GitHub Actions가 만듭니다 (`.github/workflows/build-apk.yml`).
 - 모든 사용자 입력은 `textContent`/`createTextNode`로만 그립니다. (`innerHTML` 사용 없음)
 - WebView는 `file:///android_asset/index.html`만 로드하고, 바깥 링크는 외부 브라우저로 넘깁니다.
 - 페이지의 `fetch`가 WebView 정책에 막히는 기기에서는 네이티브 `HttpURLConnection` 브리지로 같은 요청을 보냅니다.
+- Firebase REST는 CORS(`Access-Control-Allow-Origin: *`, PUT 프리플라이트 허용)를 지원하므로 두 경로 모두 같은 요청을 보냅니다.
